@@ -1,0 +1,15 @@
+[package]
+name = "deep-zone"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+crossterm.workspace = true
+image.workspace = true
+deepzone-core = { path = "../../crates/deepzone-core" }
+deepzone-terminal = { path = "../../crates/deepzone-terminal" }
+deepzone-vulkan = { path = "../../crates/deepzone-vulkan" }

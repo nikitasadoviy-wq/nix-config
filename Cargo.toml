@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "app/deep-zone",
+    "crates/deepzone-core",
+    "crates/deepzone-terminal",
+    "crates/deepzone-vulkan",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.85"
+authors = ["Nikita Sadoviy <nikitasadoviy@gmail.com>"]
+
+[workspace.dependencies]
+anyhow = "1.0"
+ash = "0.38"
+base64 = "0.22"
+crossterm = "0.28"
+image = { version = "0.25", default-features = false, features = ["png"] }
