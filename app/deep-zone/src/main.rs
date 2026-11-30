@@ -52,10 +52,18 @@ fn run_game(stdout: &mut impl Write) -> Result<()> {
 
                 match key.code {
                     KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('Q') => break,
-                    KeyCode::Char('w') | KeyCode::Up => world.move_player(0, -1),
-                    KeyCode::Char('s') | KeyCode::Down => world.move_player(0, 1),
-                    KeyCode::Char('a') | KeyCode::Left => world.move_player(-1, 0),
-                    KeyCode::Char('d') | KeyCode::Right => world.move_player(1, 0),
+                    KeyCode::Char('w') | KeyCode::Up => {
+                        world.move_player(0, -1);
+                    }
+                    KeyCode::Char('s') | KeyCode::Down => {
+                        world.move_player(0, 1);
+                    }
+                    KeyCode::Char('a') | KeyCode::Left => {
+                        world.move_player(-1, 0);
+                    }
+                    KeyCode::Char('d') | KeyCode::Right => {
+                        world.move_player(1, 0);
+                    }
                     _ => {}
                 }
             }
@@ -96,25 +104,19 @@ fn render_world(world: &World) -> RgbaImage {
             let py = y as u32 * TILE_PIXELS;
             fill_rect(&mut frame, px, py, TILE_PIXELS, TILE_PIXELS, color);
 
-            if color[0] > 30 {
-                fill_rect(
-                    &mut frame,
-                    px + 1,
-                    py + 1,
-                    TILE_PIXELS - 2,
-                    TILE_PIXELS - 2,
-                    Rgba([29, 37, 46, 255]),
-                );
+            let inset_color = if color[0] > 30 {
+                Rgba([29, 37, 46, 255])
             } else {
-                fill_rect(
-                    &mut frame,
-                    px + 1,
-                    py + 1,
-                    TILE_PIXELS - 2,
-                    TILE_PIXELS - 2,
-                    Rgba([20, 29, 36, 255]),
-                );
-            }
+                Rgba([20, 29, 36, 255])
+            };
+            fill_rect(
+                &mut frame,
+                px + 1,
+                py + 1,
+                TILE_PIXELS - 2,
+                TILE_PIXELS - 2,
+                inset_color,
+            );
         }
     }
 

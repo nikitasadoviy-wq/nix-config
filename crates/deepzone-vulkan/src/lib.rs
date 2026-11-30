@@ -1,6 +1,6 @@
-use std::{ffi::CString, ptr};
+use std::ffi::CString;
 
-use ash::{Entry, Instance, Device, vk};
+use ash::{Device, Entry, Instance, vk};
 
 /// Owns the Vulkan loader, instance and a graphics-capable logical device.
 ///
@@ -56,11 +56,10 @@ impl VulkanContext {
 
                 let device = instance.create_device(physical_device, &device_info, None)?;
                 let queue = device.get_device_queue(queue_family_index as u32, 0);
-                let device_name = std::ffi::CStr::from_ptr(
-                    properties.device_name.as_ptr(),
-                )
-                .to_string_lossy()
-                .into_owned();
+                let device_name =
+                    std::ffi::CStr::from_ptr(properties.device_name.as_ptr())
+                        .to_string_lossy()
+                        .into_owned();
 
                 return Ok(Self {
                     _entry: entry,
