@@ -1,5 +1,5 @@
 {
-  description = "Plombir — modular NixOS configuration";
+  description = "Nikituch — modular NixOS configuration";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -19,13 +19,12 @@
       system = "x86_64-linux";
       username = let value = builtins.getEnv "NIXOS_USERNAME"; in if value != "" then value else "nikituch";
       disableAseprite = builtins.getEnv "DISABLE_ASEPRITE" == "1";
-      fastInstall = builtins.getEnv "PLOMBIR_FAST_INSTALL" == "1";
+      fastInstall = builtins.getEnv "NIKITUCH_FAST_INSTALL" == "1";
       specialArgs = host: { inherit self inputs username disableAseprite fastInstall host; };
     in {
       nixosConfigurations = {
         desktop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "desktop"; modules = [ inputs.disko.nixosModules.disko ./hosts/desktop ]; };
         laptop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "laptop"; modules = [ inputs.disko.nixosModules.disko ./hosts/laptop ]; };
-        p14s = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "p14s"; modules = [ inputs.disko.nixosModules.disko ./hosts/p14s ]; };
         vm = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "vm"; modules = [ inputs.disko.nixosModules.disko ./hosts/vm ]; };
       };
     };
