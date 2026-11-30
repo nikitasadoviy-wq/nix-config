@@ -99,7 +99,6 @@ You can find my previous Catppuccin rice [here](https://github.com/nikitasadoviy
 -   [hosts](hosts) Per-host configurations that contain machine specific configurations
     - [desktop](hosts/desktop/) Desktop specific configuration
     - [laptop](hosts/laptop/) Laptop specific configuration
-    - [p14s](hosts/p14s/) ThinkPad P14s specific configuration
     - [vm](hosts/vm/) VM specific configuration
 -   [modules](modules) Modularized NixOS configurations
     -   [core](modules/core/) Core NixOS configuration
@@ -107,6 +106,16 @@ You can find my previous Catppuccin rice [here](https://github.com/nikitasadoviy
 -   [pkgs](pkgs) Custom packages build from source
 -   [scripts](scripts) Custom shell scripts
 -   [wallpapers](wallpapers/) Wallpapers collection
+
+## 🧩 Hardware profiles
+
+Hardware-specific settings are separated from the shared core:
+
+- **Laptop:** AMD CPU microcode, AMD iGPU + NVIDIA PRIME Render Offload, laptop power management.
+- **Desktop:** AMD CPU + AMDGPU profile for the planned Ryzen/Radeon system. Regenerate its hardware configuration on the actual machine before installation.
+- **VM:** generic virtual graphics; no physical GPU vendor driver is loaded.
+
+The laptop PRIME profile currently uses the PCI bus IDs recorded for the IdeaPad Gaming 3 (AMD iGPU `PCI:6:0:0`, NVIDIA dGPU `PCI:1:0:0`). Verify them with `lspci -D | grep -E 'VGA|3D|Display'` if hardware changes.
 
 ## 🛠️ System Components & Applications
 
@@ -185,6 +194,19 @@ scripts/
 └── scripts.nix         # Automatic scripts packaging
 ```
 
+### Steam NVIDIA Offload
+
+On the hybrid NVIDIA laptop, the `steam-offload` command manages per-game Steam launch options. Close Steam before changing its configuration.
+
+```bash
+steam-offload list
+steam-offload enable APPID
+steam-offload disable APPID
+steam-offload show APPID
+```
+
+The command creates a timestamped backup of `localconfig.vdf` before editing. It prefixes the selected game's existing launch options with `nvidia-offload`; it is intended for the NVIDIA PRIME laptop profile, not the AMD-only desktop.
+
 ## ⌨️ Keybinds
 
 Keybindings are defined in [`binds.nix`](./modules/home/hyprland/binds.nix). 
@@ -237,7 +259,7 @@ The recommended location is `$HOME/nix-config` (the `cdnix` shell alias uses thi
 ./install.sh
 ```
 
-The `install.sh` script asks for your Linux username and target hardware profile (laptop, desktop, ThinkPad P14s, or VM). It also lets you disable Aseprite and choose a minimal **Fast Install** profile, which skips optional applications and larger package groups to reduce downloads and build time. The script copies your hardware configuration, then runs `nixos-rebuild switch` with the required impure environment variables. Run `install.sh` from the repository root after completing a standard NixOS installation.
+The `install.sh` script asks for your Linux username and target hardware profile (laptop, desktop, or VM). It also lets you disable Aseprite and choose a minimal **Fast Install** profile, which skips optional applications and larger package groups to reduce downloads and build time. The script copies your hardware configuration, then runs `nixos-rebuild switch` with the required impure environment variables. Run `install.sh` from the repository root after completing a standard NixOS installation.
 
 The installation phase can take quite some time depending on your machine.
 

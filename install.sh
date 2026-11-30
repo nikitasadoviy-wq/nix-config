@@ -15,14 +15,14 @@ if ! command -v whiptail >/dev/null 2>&1; then
 fi
 
 if [[ ! -f /etc/nixos/hardware-configuration.nix ]]; then
-  whiptail --title "Plombir installer" --msgbox \
+  whiptail --title "Nikituch installer" --msgbox \
     "/etc/nixos/hardware-configuration.nix was not found. Install NixOS first, then run this installer." 10 64
   exit 1
 fi
 
 default_username="${USER:-nikituch}"
 while true; do
-  username="$(whiptail --title "Plombir — user" \
+  username="$(whiptail --title "Nikituch — user" \
     --inputbox "Choose the Linux username:" 9 56 "$default_username" 3>&1 1>&2 2>&3)" || exit 0
 
   if [[ "$username" =~ ^[a-z][a-z0-9_-]{0,31}$ ]]; then
@@ -33,14 +33,13 @@ while true; do
     "Use 1–32 characters: lowercase letters, digits, underscore or hyphen. The first character must be a letter." 10 64
 done
 
-HOST="$(whiptail --title "Plombir — host" --radiolist \
-  "Choose the target hardware profile:" 14 64 4 \
+HOST="$(whiptail --title "Nikituch — host" --radiolist \
+  "Choose the target hardware profile:" 13 64 3 \
   "laptop" "Laptop profile" ON \
   "desktop" "Desktop PC" OFF \
-  "p14s" "ThinkPad P14s" OFF \
   "vm" "Virtual machine" OFF 3>&1 1>&2 2>&3)" || exit 0
 
-if [[ "$HOST" != "laptop" && "$HOST" != "desktop" && "$HOST" != "p14s" && "$HOST" != "vm" ]]; then
+if [[ "$HOST" != "laptop" && "$HOST" != "desktop" && "$HOST" != "vm" ]]; then
   echo "Invalid host selection: $HOST" >&2
   exit 1
 fi
@@ -84,11 +83,11 @@ if [[ -d wallpapers/otherWallpaper/nixos ]]; then
 fi
 ln -sfn "$SCRIPT_DIR/wallpapers/wallpaper.png" "$HOME/Pictures/wallpapers/wallpaper"
 
-echo "Building Plombir for host '$HOST'..."
+echo "Building Nikituch for host '$HOST'..."
 sudo env \
   NIXOS_USERNAME="$username" \
   DISABLE_ASEPRITE="$DISABLE_ASEPRITE" \
-  PLOMBIR_FAST_INSTALL="$FAST_INSTALL" \
+  NIKITUCH_FAST_INSTALL="$FAST_INSTALL" \
   nixos-rebuild switch --impure --flake ".#$HOST"
 
-echo "Plombir was built and activated successfully. Reboot when convenient."
+echo "Nikituch was built and activated successfully. Reboot when convenient."

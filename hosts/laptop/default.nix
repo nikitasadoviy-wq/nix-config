@@ -1,8 +1,11 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
     ./../../modules/core
+    ./../../modules/hardware/cpu/amd.nix
+    ./../../modules/hardware/graphics/hybrid.nix
+    ./../../modules/hardware/power/laptop.nix
   ];
 
   environment.systemPackages = with pkgs; [
@@ -12,26 +15,14 @@
     powertop
   ];
 
-  services = {
-    power-profiles-daemon.enable = true;
-
-    upower = {
-      enable = true;
-      percentageLow = 20;
-      percentageCritical = 5;
-      percentageAction = 3;
-      criticalPowerAction = "PowerOff";
-    };
+  services.upower = {
+    enable = true;
+    percentageLow = 20;
+    percentageCritical = 5;
+    percentageAction = 3;
+    criticalPowerAction = "PowerOff";
   };
 
-  boot = {
-    kernelModules = [ "acpi_call" ];
-    extraModulePackages =
-      with config.boot.kernelPackages;
-      [
-        acpi_call
-        cpupower
-      ]
-      ++ [ pkgs.cpupower-gui ];
-  };
+  boot.kernelModules = [ "acpi_call" ];
+  boot.extraModulePackages = [ config.boot.kernelPackages.acpi_call ];
 }
