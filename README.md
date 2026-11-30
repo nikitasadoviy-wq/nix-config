@@ -99,6 +99,7 @@ You can find my previous Catppuccin rice [here](https://github.com/nikitasadoviy
 -   [hosts](hosts) Per-host configurations that contain machine specific configurations
     - [desktop](hosts/desktop/) Desktop specific configuration
     - [laptop](hosts/laptop/) Laptop specific configuration
+    - [p14s](hosts/p14s/) ThinkPad P14s specific configuration
     - [vm](hosts/vm/) VM specific configuration
 -   [modules](modules) Modularized NixOS configurations
     -   [core](modules/core/) Core NixOS configuration
@@ -111,6 +112,8 @@ You can find my previous Catppuccin rice [here](https://github.com/nikitasadoviy
 
 | Component | Software |
 | --- | :---: |
+| **Bootloader**              | [Limine][Limine] |
+| **Login Manager**            | [greetd][greetd] + [tuigreet][tuigreet] |
 | **Window Manager**          | [Hyprland][Hyprland] |
 | **Bar**                     | [Waybar][Waybar] |
 | **Application Launcher**    | [Rofi][Rofi] |
@@ -234,7 +237,7 @@ The recommended location is `$HOME/nix-config` (the `cdnix` shell alias uses thi
 ./install.sh
 ```
 
-The script asks for your Linux username and target profile (laptop, desktop, or VM). Aseprite is enabled by default and can be disabled in the installer. It copies the hardware configuration, then runs `nixos-rebuild switch` with the required impure environment variables. Run this repository's installer after completing a standard NixOS installation.
+The Plombir installer asks for your Linux username and target hardware profile (laptop, desktop, ThinkPad P14s, or VM). It also lets you disable Aseprite and choose a minimal **Fast Install** profile, which skips optional applications and larger package groups to reduce downloads and build time. The installer copies your hardware configuration, then runs `nixos-rebuild switch` with the required impure environment variables. Run this repository's installer after completing a standard NixOS installation.
 
 The installation phase can take quite some time depending on your machine.
 
@@ -288,6 +291,9 @@ This project is licensed under the **MIT License** - see the [LICENSE](./LICENSE
 
 <!-- Links -->
 
+[Limine]: https://github.com/limine-bootloader/limine
+[greetd]: https://github.com/kennylevinsen/greetd
+[tuigreet]: https://github.com/apognu/tuigreet
 [Hyprland]: https://github.com/hyprwm/Hyprland
 [Ghostty]: https://ghostty.org/
 [powerlevel10k]: https://github.com/romkatv/powerlevel10k
