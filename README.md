@@ -237,7 +237,7 @@ The recommended location is `$HOME/nix-config` (the `cdnix` shell alias uses thi
 ./install.sh
 ```
 
-The Plombir installer asks for your Linux username and target hardware profile (laptop, desktop, ThinkPad P14s, or VM). It also lets you disable Aseprite and choose a minimal **Fast Install** profile, which skips optional applications and larger package groups to reduce downloads and build time. The installer copies your hardware configuration, then runs `nixos-rebuild switch` with the required impure environment variables. Run this repository's installer after completing a standard NixOS installation.
+The `install.sh` script asks for your Linux username and target hardware profile (laptop, desktop, ThinkPad P14s, or VM). It also lets you disable Aseprite and choose a minimal **Fast Install** profile, which skips optional applications and larger package groups to reduce downloads and build time. The script copies your hardware configuration, then runs `nixos-rebuild switch` with the required impure environment variables. Run `install.sh` from the repository root after completing a standard NixOS installation.
 
 The installation phase can take quite some time depending on your machine.
 
@@ -253,6 +253,8 @@ Some manual configuration is still required:
 - **Aseprite Themes**: Import themes from aseprite [themes folder](./modules/home/aseprite/themes/)
 
 # 👥 Credits
+
+This fork is based on [Frost-Phoenix/nixos-config](https://github.com/Frost-Phoenix/nixos-config), originally created and maintained by [Frost-Phoenix](https://github.com/Frost-Phoenix). Thanks for the original configuration and the work behind it.
 
 Other dotfiles that I ~~copied~~ learned from:
 
