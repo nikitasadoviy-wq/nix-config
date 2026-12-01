@@ -9,7 +9,7 @@ been prepared and enrolled.
 Set this option in the host configuration:
 
 ```nix
-plombir.boot.secureBoot.enable = true;
+nikituch.boot.secureBoot.enable = true;
 ```
 
 The module maps this option to
@@ -41,7 +41,7 @@ verification.
    sudo sbctl enroll-keys --microsoft --firmware-builtin
    ```
 
-6. Enable `plombir.boot.secureBoot.enable = true;`, then build and activate the
+6. Enable `nikituch.boot.secureBoot.enable = true;`, then build and activate the
    configuration:
 
    ```sh
@@ -65,7 +65,7 @@ is not installed.
 
 ## Disable
 
-Set `plombir.boot.secureBoot.enable = false;` and rebuild. This disables the
+Set `nikituch.boot.secureBoot.enable = false;` and rebuild. This disables the
 NixOS Limine signing integration; it does **not** delete keys or change UEFI
 firmware settings. Disable Secure Boot in firmware separately only if you
 actually need to.
