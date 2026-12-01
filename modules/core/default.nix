@@ -4,7 +4,6 @@
     ./nixpkgs.nix
     ./greetd.nix
     ./bootloader.nix
-    ../boot/secure-boot.nix
     ./hardware.nix
     ./xserver.nix
     ./network.nix
