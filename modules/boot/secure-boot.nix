@@ -1,10 +1,10 @@
 { config, lib, pkgs, ... }:
 
 let
-  cfg = config.plombir.boot.secureBoot;
+  cfg = config.nikituch.boot.secureBoot;
 in
 {
-  options.plombir.boot.secureBoot.enable = lib.mkEnableOption
+  options.nikituch.boot.secureBoot.enable = lib.mkEnableOption
     "UEFI Secure Boot support for the Limine bootloader";
 
   config = {
@@ -17,7 +17,7 @@ in
     assertions = [
       {
         assertion = !cfg.enable || config.boot.loader.limine.enable;
-        message = "plombir.boot.secureBoot.enable requires boot.loader.limine.enable.";
+        message = "nikituch.boot.secureBoot.enable requires boot.loader.limine.enable.";
       }
     ];
   };
