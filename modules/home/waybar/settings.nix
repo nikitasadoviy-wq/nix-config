@@ -40,7 +40,9 @@ in
       # "disk"
       "pulseaudio"
       "network"
-      "battery"
+    ]
+    ++ (if host == "laptop" then [ "battery" ] else [ ])
+    ++ [
       "hyprland/language"
       "custom/notification"
       "custom/power-menu"
