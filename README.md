@@ -121,12 +121,12 @@ The laptop PRIME profile currently uses the PCI bus IDs recorded for the IdeaPad
 | **Bar**                     | [Waybar][Waybar] |
 | **Application Launcher**    | [Rofi][Rofi] |
 | **Notification Daemon**     | [swaync][swaync] |
-| **Terminal Emulator**       | [kitty][Ghostty] |
+| **Terminal Emulator**       | [kitty][kitty] |
 | **Shell**                   | [zsh][zsh] + [powerlevel10k][powerlevel10k] |
 | **Text Editor**             | [VSCodium][VSCodium] + [Neovim][Neovim] |
 | **network management tool** | [NetworkManager][NetworkManager] + [network-manager-applet][network-manager-applet] |
 | **System resource monitor** | [Btop][Btop] |
-| **File Manager**            | [superfile][superfile] + [nemo][nemo] |
+| **File Manager**            | [superfile][superfile] |
 | **Fonts**                   | [Maple Mono][Maple Mono] |
 | **Color Scheme**            | [Gruvbox Dark Hard][Gruvbox] |
 | **GTK theme**               | [Colloid gtk theme][Colloid gtk theme] |
