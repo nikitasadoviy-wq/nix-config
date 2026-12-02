@@ -44,7 +44,7 @@ if [[ "$HOST" != "laptop" && "$HOST" != "desktop" && "$HOST" != "vm" ]]; then
   exit 1
 fi
 
-NVIDIA_MODE="open"
+NVIDIA_MODE="proprietary"
 if [[ "$HOST" == "laptop" ]]; then
   NVIDIA_MODE="$(whiptail --title "NVIDIA kernel module" --menu \
     "Choose the NVIDIA kernel module for the hybrid laptop profile. Both variants are built against the selected NixOS kernel." 14 76 2 \
