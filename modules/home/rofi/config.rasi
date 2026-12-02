@@ -17,6 +17,11 @@ configuration{
     sorting-method: "fzf";
 }
 
+# Launch desktop entries through their Exec= commands.
+drun {
+    gio-launch: false;
+}
+
 @theme "theme"
 
 element-text, element-icon , mode-switcher {
