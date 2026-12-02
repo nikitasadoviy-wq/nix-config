@@ -1,4 +1,4 @@
-{ host, ... }:
+{ ... }:
 {
   programs.ghostty = {
     enable = true;
@@ -10,7 +10,7 @@
         "Maple Mono"
         # "DejaVu Sans"
       ];
-      font-size = if (host == "p14s") then 20 else 16;
+      font-size = 16;
       font-feature = [
         "calt"
         "cv66"
