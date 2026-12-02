@@ -1,21 +1,38 @@
 #!/usr/bin/env bash
+set -Eeuo pipefail
 
 wallpaper_path="$HOME/Pictures/wallpapers"
-wallpapers_folder="$HOME/Pictures/wallpapers/others"
+wallpapers_folder="$wallpaper_path/others"
+current_wallpaper="$(readlink -f -- "$wallpaper_path/wallpaper" 2>/dev/null || true)"
 
-current_wallpaper=$(readlink "$wallpaper_path/wallpaper" 2> /dev/null)
-current_wallpaper_name="$(basename "$current_wallpaper")"
+shopt -s nullglob
+wallpaper_files=("$wallpapers_folder"/*)
+wallpaper_candidates=()
 
-wallpaper_list=($(ls "$wallpapers_folder"))
-wallpaper_count=${#wallpaper_list[@]}
-
-while true; do
-    wallpaper_name="${wallpaper_list[RANDOM % wallpaper_count]}"
-
-    if [[ "$wallpaper_name" != "$current_wallpaper_name" ]]; then
-        break
-    fi
+for wallpaper in "${wallpaper_files[@]}"; do
+  [[ -f "$wallpaper" ]] || continue
+  if [[ "$(readlink -f -- "$wallpaper")" != "$current_wallpaper" ]]; then
+    wallpaper_candidates+=("$wallpaper")
+  fi
 done
 
-ln -sf "$wallpapers_folder/$wallpaper_name" "$wallpaper_path/wallpaper"
+if (("${#wallpaper_files[@]}" == 0)); then
+  echo "No wallpapers found in $wallpapers_folder" >&2
+  exit 1
+fi
+
+# Reuse the only wallpaper when there is no alternative.
+if (("${#wallpaper_candidates[@]}" == 0)); then
+  for wallpaper in "${wallpaper_files[@]}"; do
+    [[ -f "$wallpaper" ]] && wallpaper_candidates+=("$wallpaper")
+  done
+fi
+
+if (("${#wallpaper_candidates[@]}" == 0)); then
+  echo "No regular wallpaper files found in $wallpapers_folder" >&2
+  exit 1
+fi
+
+selected_wallpaper="${wallpaper_candidates[RANDOM % ${#wallpaper_candidates[@]}]}"
+ln -sfn -- "$selected_wallpaper" "$wallpaper_path/wallpaper"
 wall-change "$wallpaper_path/wallpaper" &
