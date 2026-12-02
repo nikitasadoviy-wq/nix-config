@@ -12,9 +12,9 @@
       "$mod, F1, exec, show-keybinds"
 
       # Applications
-      "$mod, Return, exec, ghostty --gtk-single-instance=true"
-      "ALT, Return, exec, [float; size 1111 700] ghostty"
-      "$mod SHIFT, Return, exec, [fullscreen] ghostty"
+      "$mod, Return, exec, kitty"
+      "ALT, Return, exec, [float; size 1111 700] kitty"
+      "$mod SHIFT, Return, exec, [fullscreen] kitty"
       "$mod, B, exec, zen-beta"
       "$mod, Q, killactive,"
       "$mod, F, fullscreen, 0"
