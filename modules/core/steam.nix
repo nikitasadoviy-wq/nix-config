@@ -19,7 +19,6 @@
     };
   };
 
+  # Steam udev rules and device permissions for common gaming hardware.
   hardware.steam-hardware.enable = true;
-  services.joycond.enable = true;
-  programs.joycond-cemuhook.enable = true;
 }
