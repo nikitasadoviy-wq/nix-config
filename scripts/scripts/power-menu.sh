@@ -18,7 +18,7 @@ no="<span color='${red}'>✘</span>"
 theme="$HOME/.config/rofi/powermenu-theme.rasi"
 
 rofi_cmd() {
-    rofi -dmenu -theme ${theme} -markup-rows
+    rofi -dmenu -theme "${theme}" -markup-rows
 }
 
 run_rofi() {
@@ -28,12 +28,11 @@ run_rofi() {
 confirm_cmd() {
     rofi -theme-str 'window {width: 200px;}' \
         -theme-str 'listview { columns: 2; }' \
-        -dmenu -theme ${theme} -markup-rows
+        -dmenu -theme "${theme}" -markup-rows
 }
 
 rofi_confirm() {
-    # echo -e "$yes\n$no" | confirm_cmd
-    echo -e "$yes"
+    echo -e "$yes\n$no" | confirm_cmd
 }
 
 run_cmd() {
@@ -61,11 +60,9 @@ case ${chosen} in
         run_cmd --reboot
         ;;
     $lock)
-        sleep 0.1
-        swaylock
+        hyprlock
         ;;
     $suspend)
-        sleep 0.1
         run_cmd --suspend
         ;;
 esac
