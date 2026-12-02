@@ -10,8 +10,17 @@
       efi.canTouchEfiVariables = true;
     };
 
-    kernelPackages = pkgs.linuxPackages_latest;
-    kernelModules = [ "hid-nintendo" ];
+    kernelPackages = pkgs.linuxPackages_zen;
+
+    # Xbox/XInput, PlayStation and legacy joystick/uinput compatibility.
+    kernelModules = [
+      "xpad"
+      "hid_playstation"
+      "hid_sony"
+      "joydev"
+      "uinput"
+    ];
+
     supportedFilesystems = [ "ntfs" ];
   };
 }
