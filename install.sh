@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_DIR="/etc/nixos"
 cd "$SCRIPT_DIR"
 
 if [[ "${EUID}" -eq 0 ]]; then
@@ -14,9 +15,9 @@ if ! command -v whiptail >/dev/null 2>&1; then
   exec nix-shell -p newt --run "bash '$SCRIPT_DIR/install.sh'"
 fi
 
-if [[ ! -f /etc/nixos/hardware-configuration.nix ]]; then
+if [[ ! -f "$CONFIG_DIR/hardware-configuration.nix" ]]; then
   whiptail --title "Nikituch installer" --msgbox \
-    "/etc/nixos/hardware-configuration.nix was not found. Install NixOS first, then run this installer." 10 64
+    "$CONFIG_DIR/hardware-configuration.nix was not found. Install NixOS first, then run this installer." 10 64
   exit 1
 fi
 
@@ -102,46 +103,67 @@ VM SSH: $([[ -n "$VM_SSH_PUBLIC_KEY" ]] && echo "Enabled (Ed25519 key)" || echo 
 Aseprite: $([[ "$DISABLE_ASEPRITE" == "1" ]] && echo Disabled || echo Enabled)
 Fast profile: $([[ "$FAST_INSTALL" == "1" ]] && echo Enabled || echo Disabled)
 
-The installer will copy the hardware configuration and run nixos-rebuild switch."
+The rice will be copied to $CONFIG_DIR, the generated hardware configuration will be installed for this host, and NixOS will build from $CONFIG_DIR."
 
-if ! whiptail --title "Review installation" --yesno "$summary" 16 68; then
+if ! whiptail --title "Review installation" --yesno "$summary" 18 72; then
   exit 0
 fi
 
 mkdir -p "$HOME/Music" "$HOME/Documents" "$HOME/Pictures/wallpapers/others"
 
-HARDWARE_CONFIG="hosts/$HOST/hardware-configuration.nix"
+echo "Copying Nikituch configuration to $CONFIG_DIR..."
+sudo mkdir -p "$CONFIG_DIR"
+if [[ "$SCRIPT_DIR" != "$CONFIG_DIR" ]]; then
+  tar --exclude='./.git' -C "$SCRIPT_DIR" -cf - . |
+    sudo tar --no-same-owner -xf - -C "$CONFIG_DIR"
+fi
+
+# Keep the installed configuration root-owned and readable, but not writable,
+# by the regular user. Shell scripts remain executable.
+sudo chown -R root:root "$CONFIG_DIR"
+sudo find "$CONFIG_DIR" -type d -exec chmod 755 {} +
+sudo find "$CONFIG_DIR" -type f -exec chmod 644 {} +
+sudo find "$CONFIG_DIR" -type f \( -name '*.sh' -o -name 'install.sh' \) -exec chmod 755 {} +
+
+HARDWARE_TARGET="$CONFIG_DIR/hosts/$HOST/hardware-configuration.nix"
 HARDWARE_BACKUP="$(mktemp)"
-cp "$HARDWARE_CONFIG" "$HARDWARE_BACKUP"
+cp "$HARDWARE_TARGET" "$HARDWARE_BACKUP"
 INSTALL_SUCCEEDED="0"
 
 restore_hardware_config() {
   if [[ "$INSTALL_SUCCEEDED" != "1" ]]; then
-    cp "$HARDWARE_BACKUP" "$HARDWARE_CONFIG"
-    echo "Installation failed; restored the previous $HARDWARE_CONFIG." >&2
+    sudo cp "$HARDWARE_BACKUP" "$HARDWARE_TARGET"
+    echo "Installation failed; restored the previous $HARDWARE_TARGET." >&2
   fi
   rm -f "$HARDWARE_BACKUP"
 }
 trap restore_hardware_config EXIT
 
-cp /etc/nixos/hardware-configuration.nix "$HARDWARE_CONFIG"
+sudo cp "$CONFIG_DIR/hardware-configuration.nix" "$HARDWARE_TARGET"
 
-if [[ -d wallpapers/otherWallpaper/gruvbox ]]; then
-  cp -n wallpapers/otherWallpaper/gruvbox/* "$HOME/Pictures/wallpapers/others/" 2>/dev/null || true
-fi
-if [[ -d wallpapers/otherWallpaper/nixos ]]; then
-  cp -n wallpapers/otherWallpaper/nixos/* "$HOME/Pictures/wallpapers/others/" 2>/dev/null || true
-fi
-ln -sfn "$SCRIPT_DIR/wallpapers/wallpaper.png" "$HOME/Pictures/wallpapers/wallpaper"
+copy_wallpapers() {
+  local source_dir="$1"
+  local wallpaper
+  [[ -d "$source_dir" ]] || return 0
 
-echo "Building Nikituch for host '$HOST'..."
+  for wallpaper in "$source_dir"/*; do
+    [[ -f "$wallpaper" ]] || continue
+    cp -n -- "$wallpaper" "$HOME/Pictures/wallpapers/others/"
+  done
+}
+
+copy_wallpapers "$CONFIG_DIR/wallpapers/otherWallpaper/gruvbox"
+copy_wallpapers "$CONFIG_DIR/wallpapers/otherWallpaper/nixos"
+ln -sfn "$CONFIG_DIR/wallpapers/wallpaper.png" "$HOME/Pictures/wallpapers/wallpaper"
+
+echo "Building Nikituch for host '$HOST' from $CONFIG_DIR..."
 sudo env \
   NIXOS_USERNAME="$username" \
   DISABLE_ASEPRITE="$DISABLE_ASEPRITE" \
   NIKITUCH_FAST_INSTALL="$FAST_INSTALL" \
   NIKITUCH_NVIDIA_MODE="$NVIDIA_MODE" \
   NIKITUCH_VM_SSH_PUBLIC_KEY="$VM_SSH_PUBLIC_KEY" \
-  nixos-rebuild switch --impure --flake ".#$HOST"
+  nixos-rebuild switch --impure --flake "$CONFIG_DIR#$HOST"
 
 INSTALL_SUCCEEDED="1"
 echo "Nikituch was built and activated successfully. Reboot when convenient."
