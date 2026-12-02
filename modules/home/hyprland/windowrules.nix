@@ -26,7 +26,7 @@
       "match:title ^(Picture-in-Picture)$, float on"
 
       # Workspace assignments
-      "match:class ^(firefox)$, workspace 1"
+      "match:class ^(zen)$, workspace 1"
       "match:class ^(codium)$, workspace 3"
       "match:class ^(Gimp-2.10)$, workspace 4"
       "match:class ^(Aseprite)$, workspace 4"
@@ -39,7 +39,7 @@
 
       # Idle inhibition
       "match:class ^(mpv)$, idle_inhibit focus"
-      "match:class ^(firefox)$, match:title ^(.*YouTube.*)$, idle_inhibit focus"
+      "match:class ^(zen)$, match:title ^(.*YouTube.*)$, idle_inhibit focus"
 
       "match:class ^(xdg-desktop-portal-gtk)$, dim_around on"
 
