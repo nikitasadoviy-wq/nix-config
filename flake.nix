@@ -26,7 +26,8 @@
       disableAseprite = builtins.getEnv "DISABLE_ASEPRITE" == "1";
       fastInstall = builtins.getEnv "NIKITUCH_FAST_INSTALL" == "1";
       nvidiaOpen = builtins.getEnv "NIKITUCH_NVIDIA_MODE" == "open";
-      specialArgs = host: { inherit self inputs username disableAseprite fastInstall nvidiaOpen host; };
+      vmSshPublicKey = builtins.getEnv "NIKITUCH_VM_SSH_PUBLIC_KEY";
+      specialArgs = host: { inherit self inputs username disableAseprite fastInstall nvidiaOpen vmSshPublicKey host; };
     in {
       nixosConfigurations = {
         desktop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "desktop"; modules = [ inputs.disko.nixosModules.disko ./hosts/desktop ]; };
