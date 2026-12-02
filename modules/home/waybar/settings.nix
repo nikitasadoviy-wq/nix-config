@@ -54,7 +54,7 @@ in
         };
       };
       format = "{:%H:%M}";
-      tooltip = "true";
+      tooltip = true;
       tooltip-format = "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>";
       format-alt = "{:%d/%m}";
     };
@@ -155,7 +155,7 @@ in
       format = "";
       on-click = "random-wallpaper";
       on-click-right = "rofi -show drun";
-      tooltip = "true";
+      tooltip = true;
       tooltip-format = "Random Wallpaper";
     };
     "custom/notification" = {
