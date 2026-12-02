@@ -22,7 +22,6 @@
     ./../../scripts/scripts.nix
     ./ssh.nix
     ./superfile/superfile.nix
-    ./swaylock.nix
     ./swayosd.nix
     ./swaync/swaync.nix
     ./waybar
