@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  host,
   ...
 }:
 let
@@ -22,7 +21,7 @@ in
     enable = true;
     font = {
       name = "Maple Mono";
-      size = if (host == "p14s") then 14 else 12;
+      size = 12;
     };
     theme = {
       name = gtk-theme-name;
