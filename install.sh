@@ -118,12 +118,9 @@ if [[ "$SCRIPT_DIR" != "$CONFIG_DIR" ]]; then
     sudo tar --no-same-owner -xf - -C "$CONFIG_DIR"
 fi
 
-# Keep the installed configuration root-owned and readable, but not writable,
-# by the regular user. Shell scripts remain executable.
-sudo chown -R root:root "$CONFIG_DIR"
-sudo find "$CONFIG_DIR" -type d -exec chmod 755 {} +
-sudo find "$CONFIG_DIR" -type f -exec chmod 644 {} +
-sudo find "$CONFIG_DIR" -type f \( -name '*.sh' -o -name 'install.sh' \) -exec chmod 755 {} +
+# Do not recursively change ownership or permissions in /etc/nixos.
+# Preserve the modes supplied by the repository/archive and leave existing
+# files' ownership and permissions untouched.
 
 HARDWARE_TARGET="$CONFIG_DIR/hosts/$HOST/hardware-configuration.nix"
 HARDWARE_BACKUP="$(mktemp)"
