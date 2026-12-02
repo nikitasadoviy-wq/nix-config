@@ -1,7 +1,7 @@
 # ========== General ========== #
 theme = 'gruvbox-dark-hard'
 editor = "micro"
-dir_editor = "nemo"
+dir_editor = ""
 
 auto_check_update = false
 
@@ -15,14 +15,13 @@ show_panel_footer_info = true
 file_size_use_si = false
 
 default_directory = "."
-
 default_sort_type = 0
 sort_order_reversed = false
 case_sensitive_sort = false
 
 file_panel_extra_columns = 0
 file_panel_name_percent = 100
-sidebar_sections = ["home", "pinned"] # "disks"
+sidebar_sections = ["home", "pinned", "disks"]
 
 page_scroll_size = 0
 
