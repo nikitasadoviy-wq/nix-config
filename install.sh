@@ -57,6 +57,16 @@ if [[ "$NVIDIA_MODE" != "open" && "$NVIDIA_MODE" != "proprietary" ]]; then
   exit 1
 fi
 
+VM_SSH_PUBLIC_KEY=""
+if [[ "$HOST" == "vm" && -f "$HOME/.ssh/id_ed25519.pub" ]]; then
+  VM_SSH_PUBLIC_KEY="$(<"$HOME/.ssh/id_ed25519.pub")"
+  if [[ "$VM_SSH_PUBLIC_KEY" != ssh-ed25519\ * ]]; then
+    whiptail --title "Invalid SSH key" --msgbox \
+      "The installer found ~/.ssh/id_ed25519.pub, but it is not an Ed25519 public key. VM SSH will not be configured." 10 68
+    VM_SSH_PUBLIC_KEY=""
+  fi
+fi
+
 ask_yes_no() {
   local title="$1"
   local message="$2"
@@ -88,6 +98,7 @@ fi
 summary="Username: $username
 Host profile: $HOST
 NVIDIA kernel module: $([[ "$NVIDIA_MODE" == "open" ]] && echo Open || echo Proprietary)
+VM SSH: $([[ -n "$VM_SSH_PUBLIC_KEY" ]] && echo "Enabled (Ed25519 key)" || echo "Disabled (no Ed25519 key)")
 Aseprite: $([[ "$DISABLE_ASEPRITE" == "1" ]] && echo Disabled || echo Enabled)
 Fast profile: $([[ "$FAST_INSTALL" == "1" ]] && echo Enabled || echo Disabled)
 
@@ -129,6 +140,7 @@ sudo env \
   DISABLE_ASEPRITE="$DISABLE_ASEPRITE" \
   NIKITUCH_FAST_INSTALL="$FAST_INSTALL" \
   NIKITUCH_NVIDIA_MODE="$NVIDIA_MODE" \
+  NIKITUCH_VM_SSH_PUBLIC_KEY="$VM_SSH_PUBLIC_KEY" \
   nixos-rebuild switch --impure --flake ".#$HOST"
 
 INSTALL_SUCCEEDED="1"
