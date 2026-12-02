@@ -1,5 +1,5 @@
 
-{ ... }:
+{ host, lib, ... }:
 {
   wayland.windowManager.hyprland.settings = {
     binds = {
@@ -25,7 +25,6 @@
       "$mod, Escape, exec, loginctl lock-session"
       "ALT, Escape, exec, loginctl lock-session && systemctl suspend"
       "$mod SHIFT, Escape, exec, power-menu"
-      "$mod, P, exec, power-profile-menu"
       "$mod, T, exec, toggle-oppacity"
       "$mod, E, exec, kitty spf"
       "ALT, E, exec, hyprctl dispatch exec '[float; size 1111 700] kitty spf'"
@@ -128,6 +127,8 @@
 
       # Clipboard manager
       "$mod, V, exec, cliphist list | rofi -dmenu -theme-str 'window {width: 50%;} listview {columns: 1;}' | cliphist decode | wl-copy"
+    ] ++ lib.optionals (host == "laptop") [
+      "$mod, P, exec, power-profile-menu"
     ];
 
     # Mouse bindings
