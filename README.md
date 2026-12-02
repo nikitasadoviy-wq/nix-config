@@ -121,7 +121,7 @@ The laptop PRIME profile currently uses the PCI bus IDs recorded for the IdeaPad
 | **Bar**                     | [Waybar][Waybar] |
 | **Application Launcher**    | [Rofi][Rofi] |
 | **Notification Daemon**     | [swaync][swaync] |
-| **Terminal Emulator**       | [Kitty] [Kitty] |
+| **Terminal Emulator**       | [Kitty][kitty] |
 | **Shell**                   | [zsh][zsh] + [powerlevel10k][powerlevel10k] |
 | **Text Editor**             | [VSCodium][VSCodium] + [Neovim][Neovim] |
 | **network management tool** | [NetworkManager][NetworkManager] + [network-manager-applet][network-manager-applet] |
@@ -312,6 +312,7 @@ This project is licensed under the **MIT License** - see the [LICENSE](./LICENSE
 [greetd]: https://github.com/kennylevinsen/greetd
 [tuigreet]: https://github.com/apognu/tuigreet
 [Hyprland]: https://github.com/hyprwm/Hyprland
+[kitty]: https://github.com/kovidgoyal/kitty
 [Ghostty]: https://ghostty.org/
 [powerlevel10k]: https://github.com/romkatv/powerlevel10k
 [Waybar]: https://github.com/Alexays/Waybar
