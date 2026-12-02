@@ -121,7 +121,7 @@ The laptop PRIME profile currently uses the PCI bus IDs recorded for the IdeaPad
 | **Bar**                     | [Waybar][Waybar] |
 | **Application Launcher**    | [Rofi][Rofi] |
 | **Notification Daemon**     | [swaync][swaync] |
-| **Terminal Emulator**       | [kitty][kitty] |
+| **Primary Terminal Emulator** | [Kitty][kitty] |
 | **Shell**                   | [zsh][zsh] + [powerlevel10k][powerlevel10k] |
 | **Text Editor**             | [VSCodium][VSCodium] + [Neovim][Neovim] |
 | **network management tool** | [NetworkManager][NetworkManager] + [network-manager-applet][network-manager-applet] |
@@ -258,7 +258,6 @@ The `install.sh` script asks for your Linux username and target hardware profile
 The installation phase can take quite some time depending on your machine.
 
 #### 4. **Reboot**
-
 After the installation completes, reboot your system. If the installation was successful, you should be greeted by Hyprlock.
 
 #### 5. **Post Install**
