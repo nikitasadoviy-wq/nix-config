@@ -33,7 +33,6 @@
     ./discord.nix
     ./gaming.nix
     ./gnome.nix
-    ./nemo.nix
     ./obsidian.nix
     ./packages
     ./retroarch.nix
