@@ -1,4 +1,7 @@
-{ lib, ... }:
+{ lib, username, vmSshPublicKey ? "", ... }:
+let
+  sshEnabled = vmSshPublicKey != "";
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -9,7 +12,7 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   services.openssh = {
-    enable = true;
+    enable = sshEnabled;
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
@@ -17,6 +20,8 @@
       PermitRootLogin = "no";
     };
   };
+
+  users.users.${username}.openssh.authorizedKeys.keys = lib.optional sshEnabled vmSshPublicKey;
 
   networking.networkmanager.enable = true;
   hardware.bluetooth.enable = lib.mkForce false;
