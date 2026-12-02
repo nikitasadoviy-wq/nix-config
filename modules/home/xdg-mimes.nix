@@ -1,16 +1,16 @@
-{ lib, ... }:
+{ lib, fastInstall ? false, ... }:
 with lib;
 let
   defaultApps = {
-    text = [ "org.gnome.TextEditor.desktop" ];
-    image = [ "imv-dir.desktop" ];
+    text = lib.optionals (!fastInstall) [ "org.gnome.TextEditor.desktop" ];
+    image = lib.optionals (!fastInstall) [ "imv-dir.desktop" ];
     audio = [ "mpv.desktop" ];
     video = [ "mpv.desktop" ];
-    office = [ "libreoffice.desktop" ];
-    pdf = [ "org.gnome.Evince.desktop" ];
-    terminal = [ "ghostty.desktop" ];
-    archive = [ "org.gnome.FileRoller.desktop" ];
-    discord = [ "webcord.desktop" ];
+    office = lib.optionals (!fastInstall) [ "libreoffice.desktop" ];
+    pdf = lib.optionals (!fastInstall) [ "org.gnome.Evince.desktop" ];
+    terminal = [ "kitty.desktop" ];
+    archive = lib.optionals (!fastInstall) [ "org.gnome.FileRoller.desktop" ];
+    discord = lib.optionals (!fastInstall) [ "vesktop.desktop" ];
   };
 
   mimeMap = {
