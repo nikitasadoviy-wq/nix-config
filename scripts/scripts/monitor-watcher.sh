@@ -18,11 +18,12 @@ restart-apps() {
 
 get-internal-monitor() {
     hyprctl monitors all -j |
-        jq -r '[.[] | select(.name | test("^(eDP|LVDS|DSI)-")) | .name] | first // empty'
+        jq -r '.[] | select(.name | test("^(eDP|LVDS|DSI)-")) | .name' |
+        head -n 1
 }
 
 handle-monitor-state() {
-    local internal_monitor active_external internal_active
+    local internal_monitor active_external
 
     internal_monitor="$(get-internal-monitor)"
 
@@ -37,14 +38,10 @@ handle-monitor-state() {
             head -n 1
     )"
 
-    internal_active="$(
-        hyprctl monitors -j |
-            jq -e --arg internal "$internal_monitor" 'any(.[]; .name == $internal)' >/dev/null
-    )"
-
     if [[ -n "$active_external" ]]; then
         # Prefer the external display while one is active.
-        if [[ "$internal_active" == "true" ]]; then
+        if hyprctl monitors -j |
+            jq -e --arg internal "$internal_monitor" 'any(.[]; .name == $internal)' >/dev/null; then
             hyprctl keyword monitor "$internal_monitor,disable"
         fi
     else
