@@ -4,9 +4,6 @@
     rtkit.enable = true;
     sudo.enable = true;
 
-    pam.services = {
-      swaylock.enableGnomeKeyring = true;
-      hyprlock.enableGnomeKeyring = true;
-    };
+    pam.services.hyprlock.enableGnomeKeyring = true;
   };
 }
