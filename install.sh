@@ -44,6 +44,19 @@ if [[ "$HOST" != "laptop" && "$HOST" != "desktop" && "$HOST" != "vm" ]]; then
   exit 1
 fi
 
+NVIDIA_MODE="open"
+if [[ "$HOST" == "laptop" ]]; then
+  NVIDIA_MODE="$(whiptail --title "NVIDIA kernel module" --menu \
+    "Choose the NVIDIA kernel module for the hybrid laptop profile. Both variants are built against the selected NixOS kernel." 14 76 2 \
+    "proprietary" "Proprietary module (DKMS-style Nix build)" \
+    "open" "Open kernel module" 3>&1 1>&2 2>&3)" || exit 0
+fi
+
+if [[ "$NVIDIA_MODE" != "open" && "$NVIDIA_MODE" != "proprietary" ]]; then
+  echo "Invalid NVIDIA module selection: $NVIDIA_MODE" >&2
+  exit 1
+fi
+
 DISABLE_ASEPRITE="0"
 if whiptail --title "Aseprite" --yesno \
   "Aseprite is enabled by default. Disable it to skip its package during this build?" 10 64 --defaultno; then
@@ -58,12 +71,13 @@ fi
 
 summary="Username: $username
 Host profile: $HOST
+NVIDIA kernel module: $([[ "$NVIDIA_MODE" == "open" ]] && echo Open || echo Proprietary)
 Aseprite: $([[ "$DISABLE_ASEPRITE" == "1" ]] && echo Disabled || echo Enabled)
 Fast profile: $([[ "$FAST_INSTALL" == "1" ]] && echo Enabled || echo Disabled)
 
 The installer will copy the hardware configuration and run nixos-rebuild switch."
 
-if ! whiptail --title "Review installation" --yesno "$summary" 15 68; then
+if ! whiptail --title "Review installation" --yesno "$summary" 16 68; then
   exit 0
 fi
 
@@ -88,6 +102,7 @@ sudo env \
   NIXOS_USERNAME="$username" \
   DISABLE_ASEPRITE="$DISABLE_ASEPRITE" \
   NIKITUCH_FAST_INSTALL="$FAST_INSTALL" \
+  NIKITUCH_NVIDIA_MODE="$NVIDIA_MODE" \
   nixos-rebuild switch --impure --flake ".#$HOST"
 
 echo "Nikituch was built and activated successfully. Reboot when convenient."
