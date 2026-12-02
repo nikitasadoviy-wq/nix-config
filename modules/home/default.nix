@@ -9,10 +9,10 @@
     ./direnv.nix
     ./fastfetch/fastfetch.nix
     ./fzf.nix
-    ./ghostty/ghostty.nix
     ./git.nix
     ./gtk.nix
     ./hyprland
+    ./kitty.nix
     ./lazygit.nix
     ./micro.nix
     ./nvim.nix
