@@ -121,7 +121,7 @@ The laptop PRIME profile currently uses the PCI bus IDs recorded for the IdeaPad
 | **Bar**                     | [Waybar][Waybar] |
 | **Application Launcher**    | [Rofi][Rofi] |
 | **Notification Daemon**     | [swaync][swaync] |
-| **Terminal Emulator**       | [Ghostty][Ghostty] |
+| **Terminal Emulator**       | [kitty][Ghostty] |
 | **Shell**                   | [zsh][zsh] + [powerlevel10k][powerlevel10k] |
 | **Text Editor**             | [VSCodium][VSCodium] + [Neovim][Neovim] |
 | **network management tool** | [NetworkManager][NetworkManager] + [network-manager-applet][network-manager-applet] |
