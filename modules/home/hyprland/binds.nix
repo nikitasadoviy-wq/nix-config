@@ -1,5 +1,5 @@
 
-{ lib, host, ... }:
+{ ... }:
 {
   wayland.windowManager.hyprland.settings = {
     binds = {
@@ -134,11 +134,6 @@
     bindm = [
       "$mod, mouse:272, movewindow"
       "$mod, mouse:273, resizewindow"
-    ];
-
-    # Laptop lid switch
-    bindl = lib.optionals (host == "laptop") [
-      ",switch:on:Lid Switch, exec, pidof hyprlock || hyprlock"
     ];
   };
 }
