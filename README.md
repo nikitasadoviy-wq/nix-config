@@ -35,12 +35,6 @@
 </details>
 <details>
 <summary>
-   Swaylock (EXPAND)
-</summary>
-   <img src="./.github/assets/screenshots/swaylock.png" style="margin-bottom: 15px;" /> <br>
-</details>
-<details>
-<summary>
    Hyprlock (EXPAND)
 </summary>
    <img src="./.github/assets/screenshots/hyprlock.png" style="margin-bottom: 15px;" /> <br>
@@ -138,7 +132,7 @@ The laptop PRIME profile currently uses the PCI bus IDs recorded for the IdeaPad
 | **GTK theme**               | [Colloid gtk theme][Colloid gtk theme] |
 | **Cursor**                  | [Bibata-Modern-Ice][Bibata-Modern-Ice] |
 | **Icons**                   | [Papirus-Dark][Papirus-Dark] |
-| **Lockscreen**              | [Hyprlock][Hyprlock] + [Swaylock-effects][Swaylock-effects] |
+| **Lockscreen**              | [Hyprlock][Hyprlock] |
 | **Image Viewer**            | [imv][imv] |
 | **Media Player**            | [mpv][mpv] |
 | **Music Player**            | [audacious][audacious] |
@@ -326,7 +320,6 @@ This project is licensed under the **MIT License** - see the [LICENSE](./LICENSE
 [Btop]: https://github.com/aristocratos/btop
 [nemo]: https://github.com/linuxmint/nemo/
 [zsh]: https://ohmyz.sh/
-[Swaylock-effects]: https://github.com/mortie/swaylock-effects
 [Hyprlock]: https://github.com/hyprwm/hyprlock
 [audacious]: https://audacious-media-player.org/
 [mpv]: https://github.com/mpv-player/mpv
