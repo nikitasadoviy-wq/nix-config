@@ -10,7 +10,7 @@
             <img src="https://img.shields.io/badge/NixOS-unstable-blue.svg?style=for-the-badge&labelColor=282828&logo=NixOS&logoColor=458588&color=458588">
          </a>
          <a href="https://github.com/nikitasadoviy-wq/nix-config/blob/main/LICENSE">
-            <img src="https://img.shields.io/static/v1.svg?style=for-the-badge&label=License&message=MIT&colorA=282828&colorB=98971A&logo=unlicense&logoColor=98971A&"/>
+            <img src="https://img.shields.io/static/v1.svg?style=for-the-badge&label=License&message=GPL-3.0-only&colorA=282828&colorB=98971A&logo=unlicense&logoColor=98971A&"/>
          </a>
       </div>
       <br>
@@ -292,7 +292,9 @@ Other dotfiles that I ~~copied~~ learned from:
 
 # 📜 License
 
-This project is licensed under the **MIT License** - see the [LICENSE](./LICENSE) file for details.
+This project is licensed under the **GNU General Public License v3.0 only (GPL-3.0-only)** - see the [LICENSE](./LICENSE) file for details.
+
+The original configuration by Frost-Phoenix is credited above. Its original MIT license notice is preserved in [`LICENSES/MIT-Frost-Phoenix.txt`](./LICENSES/MIT-Frost-Phoenix.txt).
 
 <!-- # ✨ Stars History
 
