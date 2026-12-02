@@ -20,7 +20,7 @@
       "$mod, F, fullscreen, 0"
       "$mod SHIFT, F, fullscreen, 1"
       "$mod SHIFT, Space, exec, toggle-float"
-      "$mod, D, exec, toggle-rofi rofi -show drun"
+      "$mod, D, exec, rofi -show drun"
       "$mod SHIFT, D, exec, vesktop --enable-features=UseOzonePlatform --ozone-platform=wayland"
       "$mod, Escape, exec, loginctl lock-session"
       "ALT, Escape, exec, loginctl lock-session && systemctl suspend"
