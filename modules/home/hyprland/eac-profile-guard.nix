@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 let
   eacProfileGuard = pkgs.writeScriptBin "eac-profile-guard" (
     builtins.readFile ../../../scripts/scripts/eac-profile-guard.sh
@@ -18,6 +18,9 @@ in
     Service = {
       Type = "simple";
       ExecStart = "${eacProfileGuard}/bin/eac-profile-guard --dry-run";
+      Environment = [
+        "PATH=${lib.makeBinPath [ pkgs.bash pkgs.coreutils pkgs.gnugrep pkgs.libnotify ]}"
+      ];
       Restart = "on-failure";
       RestartSec = 5;
     };
