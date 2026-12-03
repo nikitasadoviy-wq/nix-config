@@ -1,9 +1,8 @@
 { ... }:
 {
-  # QEMU/KVM virtual GPU: use the in-kernel virtio-gpu driver and the
-  # generic DRM modesetting Xorg driver. Mesa provides userspace OpenGL/Vulkan.
-  boot.initrd.kernelModules = [ "virtio_gpu" ];
-  services.xserver.videoDrivers = [ "modesetting" ];
+  # VMware Workstation/Player guest graphics (SVGA3D).
+  # Enable 3D acceleration in the VM settings for accelerated graphics.
+  virtualisation.vmware.guest.enable = true;
 
   hardware.graphics = {
     enable = true;
