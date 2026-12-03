@@ -95,7 +95,7 @@ You can find my previous Catppuccin rice [here](https://github.com/nikitasadoviy
     - [laptop](hosts/laptop/) Laptop specific configuration
     - [vm](hosts/vm/) VM specific configuration
 -   [modules](modules) Modularized NixOS configurations
-    -   [core](modules/core/) Core NixOS configuration
+    -   [core](modules/core/) Core NixOS configuration, including optional Secure Boot support
     -   [homes](modules/home/) My [Home-Manager](https://github.com/nix-community/home-manager) configuration
 -   [pkgs](pkgs) Custom packages build from source
 -   [scripts](scripts) Custom shell scripts
@@ -110,6 +110,35 @@ Hardware-specific settings are separated from the shared core:
 - **VM:** generic virtual graphics; no physical GPU vendor driver is loaded.
 
 The laptop PRIME profile currently uses the PCI bus IDs recorded for the IdeaPad Gaming 3 (AMD iGPU `PCI:6:0:0`, NVIDIA dGPU `PCI:1:0:0`). Verify them with `lspci -D | grep -E 'VGA|3D|Display'` if hardware changes.
+
+### Optional Secure Boot
+
+Secure Boot support is implemented in [`modules/core/secure-boot.nix`](./modules/core/secure-boot.nix) and uses the native NixOS Limine integration. It is **disabled by default** and does not enroll firmware keys automatically.
+
+To enable it for one host, add this to that host's `default.nix` (for example, `hosts/laptop/default.nix`):
+
+```nix
+nikituch.security.secureBoot.enable = true;
+```
+
+The module installs `sbctl`, enables Limine's Secure Boot integration, and explicitly enables Limine TPM measured-boot measurements. It also enables Limine's configuration checksum and file-integrity checks through the NixOS module.
+
+#### Initial setup
+
+Secure Boot key enrollment is machine-specific. Read the [NixOS Limine Secure Boot guide](https://wiki.nixos.org/wiki/Limine) and your device's firmware documentation before changing firmware settings.
+
+1. Boot NixOS in UEFI mode and make sure Secure Boot is currently disabled.
+2. Generate a local key set: `sudo sbctl create-keys`.
+3. Enter UEFI Setup Mode using the firmware's documented procedure. Avoid clearing unrelated firmware databases or revocation lists.
+4. Enroll the local keys while retaining Microsoft and firmware-provided certificates where needed: `sudo sbctl enroll-keys --microsoft --firmware-builtin`.
+5. Enable the option in the selected host and rebuild: `sudo nixos-rebuild switch --flake .#laptop` (replace `laptop` with the selected host).
+6. Check the signatures with `sudo sbctl verify`. Only after the required Limine EFI binary is reported as signed, enable Secure Boot in firmware and reboot.
+7. Verify the resulting state with `bootctl status` (the Secure Boot status is useful even when systemd-boot is not installed).
+
+Keep a NixOS recovery USB available and do not enable firmware enforcement before the signed bootloader has been installed. Firmware menus differ between devices; these steps are not a substitute for the device-specific instructions.
+
+> [!IMPORTANT]
+> Enabling Secure Boot here does **not** make a NixOS installation automatically compatible with EAC Linux v2. Epic also requires a signing key from its recognized-key list, signed kernel modules, TPM 2.0 attestation, measured boot, IOMMU, kernel lockdown integrity mode, disabled kexec, and active BPF LSM. Limine's own kernel/initrd hash verification is not the same as signing the kernel with an Epic-recognized key. Locally generated `sbctl` keys are not automatically recognized by Epic, and this module does not configure the separate EAC kernel requirements. See [Epic's EAC Linux v2 requirements](https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2).
 
 ## 🛠️ System Components & Applications
 
