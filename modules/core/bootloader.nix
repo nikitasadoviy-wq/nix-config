@@ -1,4 +1,4 @@
-{ lib, pkgs, host, ... }:
+{ config, lib, pkgs, host, ... }:
 {
   boot = {
     loader = {
