@@ -138,7 +138,13 @@ Secure Boot key enrollment is machine-specific. Read the [NixOS Limine Secure Bo
 Keep a NixOS recovery USB available and do not enable firmware enforcement before the signed bootloader has been installed. Firmware menus differ between devices; these steps are not a substitute for the device-specific instructions.
 
 > [!IMPORTANT]
-> Enabling Secure Boot here does **not** make a NixOS installation automatically compatible with EAC Linux v2. Epic also requires a signing key from its recognized-key list, signed kernel modules, TPM 2.0 attestation, measured boot, IOMMU, kernel lockdown integrity mode, disabled kexec, and active BPF LSM. Limine's own kernel/initrd hash verification is not the same as signing the kernel with an Epic-recognized key. Locally generated `sbctl` keys are not automatically recognized by Epic, and this module does not configure the separate EAC kernel requirements. See [Epic's EAC Linux v2 requirements](https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2).
+> Enabling Secure Boot here does **not** make a NixOS installation automatically compatible with EAC Linux v2. Epic requires a key from its recognized-key list, a kernel and any loaded out-of-tree modules signed by a recognized key, TPM 2.0, Secure Boot, measured boot, IOMMU, kernel lockdown integrity mode, disabled kexec, and active BPF LSM. Limine's kernel/initrd hash verification is not the same as a recognized kernel signature. Locally generated `sbctl` keys are not automatically recognized by Epic. The gaming specialisation below configures several kernel-side prerequisites, but it does not solve key recognition or the NVIDIA module signing requirement. See [Epic's EAC Linux v2 requirements](https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2).
+
+### Gaming boot specialisation
+
+On physical hosts, Limine exposes a `gaming` specialisation beneath each NixOS generation. The normal entry remains the default and continues to use the Zen kernel; selecting `gaming` switches to the standard NixOS kernel and enables the configured kernel lockdown, AMD IOMMU, BPF LSM, and kexec protections. The VM host does not receive this entry.
+
+This is a **standard-kernel gaming profile, not an EAC-certified profile**. The laptop's proprietary NVIDIA kernel module is built locally and is not signed with an Epic-recognized key, and the current local Secure Boot key is not automatically trusted by Epic. TPM 2.0 and firmware Secure Boot/IOMMU settings also need to be verified on the actual machine. Do not assume EAC Linux v2 will accept this profile until the signing chain and all eight requirements have been validated.
 
 ## 🛠️ System Components & Applications
 
