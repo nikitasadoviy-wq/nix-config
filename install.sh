@@ -36,9 +36,9 @@ done
 
 HOST="$(whiptail --title "Nikituch — host" --radiolist \
   "Choose the target hardware profile:" 13 64 3 \
-  "laptop" "Laptop profile" ON \
-  "desktop" "Desktop PC" OFF \
-  "vm" "Virtual machine" OFF 3>&1 1>&2 2>&3)" || exit 0
+  "laptop" "Laptop: AMD Mesa + NVIDIA proprietary" ON \
+  "desktop" "Desktop: NVIDIA proprietary" OFF \
+  "vm" "Virtual machine: virtio-gpu" OFF 3>&1 1>&2 2>&3)" || exit 0
 
 if [[ "$HOST" != "laptop" && "$HOST" != "desktop" && "$HOST" != "vm" ]]; then
   echo "Invalid host selection: $HOST" >&2
@@ -46,17 +46,6 @@ if [[ "$HOST" != "laptop" && "$HOST" != "desktop" && "$HOST" != "vm" ]]; then
 fi
 
 NVIDIA_MODE="proprietary"
-if [[ "$HOST" == "laptop" ]]; then
-  NVIDIA_MODE="$(whiptail --title "NVIDIA kernel module" --menu \
-    "Choose the NVIDIA kernel module for the hybrid laptop profile. Both variants are built against the selected NixOS kernel." 14 76 2 \
-    "proprietary" "Proprietary module (built for selected kernel)" \
-    "open" "Open kernel module" 3>&1 1>&2 2>&3)" || exit 0
-fi
-
-if [[ "$NVIDIA_MODE" != "open" && "$NVIDIA_MODE" != "proprietary" ]]; then
-  echo "Invalid NVIDIA module selection: $NVIDIA_MODE" >&2
-  exit 1
-fi
 
 VM_SSH_PUBLIC_KEY=""
 if [[ "$HOST" == "vm" && -f "$HOME/.ssh/id_ed25519.pub" ]]; then
@@ -96,9 +85,16 @@ if ask_yes_no "Fast install" \
   FAST_INSTALL="1"
 fi
 
+case "$HOST" in
+  laptop) GRAPHICS_PROFILE="AMD Mesa + NVIDIA proprietary" ;;
+  desktop) GRAPHICS_PROFILE="NVIDIA proprietary" ;;
+  vm) GRAPHICS_PROFILE="virtio-gpu (virtual)" ;;
+esac
+
 summary="Username: $username
 Host profile: $HOST
-NVIDIA kernel module: $([[ "$NVIDIA_MODE" == "open" ]] && echo Open || echo Proprietary)
+Graphics: $GRAPHICS_PROFILE
+NVIDIA kernel module: Proprietary
 VM SSH: $([[ -n "$VM_SSH_PUBLIC_KEY" ]] && echo "Enabled (Ed25519 key)" || echo "Disabled (no Ed25519 key)")
 Aseprite: $([[ "$DISABLE_ASEPRITE" == "1" ]] && echo Disabled || echo Enabled)
 Fast profile: $([[ "$FAST_INSTALL" == "1" ]] && echo Enabled || echo Disabled)
