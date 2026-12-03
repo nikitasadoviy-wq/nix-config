@@ -3,6 +3,7 @@
   imports = [
     ./hyprland.nix
     ./exec-once.nix
+    ./eac-profile-guard.nix
     ./monitors.nix
     ./settings.nix
     ./binds.nix
