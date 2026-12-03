@@ -1,16 +1,22 @@
-{ config, nvidiaOpen ? false, ... }:
+{ config, pkgs, ... }:
 {
   # Lenovo IdeaPad Gaming 3 15ACH6: AMD Cezanne iGPU + NVIDIA RTX 2050.
-  # Confirm these IDs with: lspci -D | grep -E 'VGA|3D|Display'
+  # Keep AMD Mesa available for the integrated GPU and use the proprietary
+  # NVIDIA kernel module for the dedicated GPU.
+  boot.initrd.kernelModules = [ "amdgpu" ];
+  hardware.graphics.extraPackages = with pkgs; [
+    mesa
+    vulkan-loader
+  ];
+
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
     modesetting.enable = true;
     powerManagement.enable = true;
 
-    # Nix builds the NVIDIA kernel module against boot.kernelPackages.
-    # Proprietary mode is the NixOS equivalent of a DKMS-style workflow.
-    open = nvidiaOpen;
+    # Build the proprietary NVIDIA module against the selected NixOS kernel.
+    open = false;
     package = config.boot.kernelPackages.nvidiaPackages.stable;
 
     nvidiaSettings = true;
