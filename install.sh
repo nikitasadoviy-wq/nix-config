@@ -37,8 +37,8 @@ done
 HOST="$(whiptail --title "Nikituch — host" --radiolist \
   "Choose the target hardware profile:" 13 64 3 \
   "laptop" "Laptop: AMD Mesa + NVIDIA proprietary" ON \
-  "desktop" "Desktop: NVIDIA proprietary" OFF \
-  "vm" "Virtual machine: virtio-gpu" OFF 3>&1 1>&2 2>&3)" || exit 0
+  "desktop" "Desktop: AMD Mesa" OFF \
+  "vm" "Virtual machine: VMware SVGA3D" OFF 3>&1 1>&2 2>&3)" || exit 0
 
 if [[ "$HOST" != "laptop" && "$HOST" != "desktop" && "$HOST" != "vm" ]]; then
   echo "Invalid host selection: $HOST" >&2
@@ -87,8 +87,8 @@ fi
 
 case "$HOST" in
   laptop) GRAPHICS_PROFILE="AMD Mesa + NVIDIA proprietary" ;;
-  desktop) GRAPHICS_PROFILE="NVIDIA proprietary" ;;
-  vm) GRAPHICS_PROFILE="virtio-gpu (virtual)" ;;
+  desktop) GRAPHICS_PROFILE="AMD Mesa" ;;
+  vm) GRAPHICS_PROFILE="VMware SVGA3D (virtual)" ;;
 esac
 
 summary="Username: $username
