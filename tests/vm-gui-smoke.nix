@@ -12,7 +12,10 @@ pkgs.testers.runNixOSTest {
     vmSshPublicKey = "";
   };
 
-  nodes.machine = { lib, ... }: {
+  nodes.machine = { lib, pkgs, ... }: {
+    # Match the package set supplied to the test harness. The host module
+    # declares allowUnfree itself, so force the identical read-only value.
+    nixpkgs.config = lib.mkForce pkgs.config;
     imports = [ ../hosts/vm ];
 
     # The test driver provides the VM disk; do not use the physical-machine
