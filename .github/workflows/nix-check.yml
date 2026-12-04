@@ -43,22 +43,64 @@ jobs:
             nix-instantiate --parse "$file" > /dev/null
           done < <(find . -type f -name '*.nix' -not -path './.git/*' -print0)
 
-      - name: Validate shell scripts
+      - name: Install shell validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck zsh
+
+      - name: Validate shell scripts with their declared interpreters
         shell: bash
         run: |
           set -euo pipefail
           bash -n install.sh
+
           while IFS= read -r -d '' file; do
-            echo "Checking syntax: $file"
-            bash -n "$file"
+            IFS= read -r shebang < "$file" || true
+            echo "Checking syntax: $file ($shebang)"
+
+            case "$shebang" in
+              '#!'*zsh*)
+                zsh -n "$file"
+                ;;
+              '#!'*bash*)
+                bash -n "$file"
+                ;;
+              '#!'*'/sh'*|'#!'*' env sh'*)
+                sh -n "$file"
+                ;;
+              *)
+                echo "::error file=$file::Unsupported or missing shell shebang: $shebang"
+                exit 1
+                ;;
+            esac
           done < <(find scripts -type f -name '*.sh' -print0)
 
-      - name: Run ShellCheck on shell errors
+      - name: Run ShellCheck on supported shell scripts
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes shellcheck
-          find . -type f -name '*.sh' -not -path './.git/*' -print0 |
-            xargs -0 -r shellcheck --severity=error
+          set -euo pipefail
+          shellcheck_files=()
+
+          while IFS= read -r -d '' file; do
+            IFS= read -r shebang < "$file" || true
+
+            case "$shebang" in
+              '#!'*zsh*)
+                echo "Skipping ShellCheck (Zsh is not supported): $file"
+                ;;
+              '#!'*bash*|'#!'*'/sh'*|'#!'*' env sh'*)
+                shellcheck_files+=("$file")
+                ;;
+              *)
+                echo "::error file=$file::Unsupported or missing shell shebang: $shebang"
+                exit 1
+                ;;
+            esac
+          done < <(find . -type f -name '*.sh' -not -path './.git/*' -print0)
+
+          if ( ${#shellcheck_files[@]} > 0 ); then
+            shellcheck --severity=error "${shellcheck_files[@]}"
+          fi
 
       - name: Compile every Python file
         run: |
