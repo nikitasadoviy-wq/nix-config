@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ lib, pkgs, externalPkgs ? false, ... }:
 
 {
   nix = {
@@ -44,9 +44,8 @@
     LC_TIME = "cs_CZ.UTF-8";
   };
 
-  # The NixOS test driver supplies a read-only nixpkgs config.
-  # Keep this as a default so that the VM test can provide its own pkgs.
-  nixpkgs.config.allowUnfree = lib.mkForce true;
+  # NixOS test nodes receive a read-only nixpkgs config from the test driver.
+  nixpkgs.config.allowUnfree = lib.mkIf (!externalPkgs) true;
 
   system.stateVersion = "26.05";
 }
