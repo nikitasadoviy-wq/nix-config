@@ -2,18 +2,18 @@
 pkgs.testers.runNixOSTest {
   name = "plombir-vm-gui-smoke";
 
+  node.specialArgs = {
+    inherit inputs self;
+    username = "ci";
+    host = "vm";
+    disableAseprite = true;
+    fastInstall = true;
+    nvidiaOpen = false;
+    vmSshPublicKey = "";
+  };
+
   nodes.machine = { lib, ... }: {
     imports = [ ../hosts/vm ];
-
-    _module.args = {
-      inherit inputs self;
-      username = "ci";
-      host = "vm";
-      disableAseprite = true;
-      fastInstall = true;
-      nvidiaOpen = false;
-      vmSshPublicKey = "";
-    };
 
     # The test driver provides the VM disk; do not use the physical-machine
     # UUIDs from the installer's hardware-configuration.nix.
