@@ -20,15 +20,6 @@
         hashKnownHosts = false;
         userKnownHostsFile = "~/.ssh/known_hosts";
       };
-
-      github = {
-        host = "github.com";
-        hostname = "ssh.github.com";
-        user = "git";
-        port = 443;
-        identityFile = "~/.ssh/id_github";
-        identitiesOnly = true;
-      };
     };
   };
 
