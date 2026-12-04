@@ -35,7 +35,7 @@
       };
 
       checks.${system}.vm-gui-smoke = import ./tests/vm-gui-smoke.nix {
-        pkgs = nixpkgs.legacyPackages.${system};
+        pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
         inherit inputs self;
       };
     };
