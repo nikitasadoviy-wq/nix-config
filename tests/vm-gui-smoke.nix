@@ -3,7 +3,7 @@ pkgs.testers.runNixOSTest {
   name = "plombir-vm-gui-smoke";
 
   node.specialArgs = {
-    inherit inputs self pkgs;
+    inherit inputs self;
     username = "ci";
     host = "vm";
     disableAseprite = true;
@@ -15,7 +15,7 @@ pkgs.testers.runNixOSTest {
   nodes.machine = { lib, pkgs, ... }: {
     # Match the package set supplied to the test harness. The host module
     # declares allowUnfree itself, so force the identical read-only value.
-    nixpkgs.config = lib.mkForce pkgs.config;
+    nixpkgs.config = lib.mkForce { allowUnfree = true; };
     imports = [ ../hosts/vm ];
 
     # The test driver provides the VM disk; do not use the physical-machine
