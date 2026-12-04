@@ -46,7 +46,7 @@
 
   # The NixOS test driver supplies a read-only nixpkgs config.
   # Keep this as a default so that the VM test can provide its own pkgs.
-  nixpkgs.config.allowUnfree = lib.mkDefault true;
+  nixpkgs.config.allowUnfree = lib.mkForce true;
 
   system.stateVersion = "26.05";
 }
