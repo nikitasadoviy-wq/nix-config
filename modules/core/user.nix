@@ -23,6 +23,13 @@
     backupFileExtension = "hm-backup";
   };
 
+  # Make Home Manager desktop entries discoverable by Rofi drun and other XDG launchers.
+  # PAM propagates this into the graphical session; NixOS appends the system profile paths.
+  environment.sessionVariables = {
+    XDG_DATA_DIRS = [ "/etc/profiles/per-user/${username}/share" ];
+    PATH = [ "/etc/profiles/per-user/${username}/bin" ];
+  };
+
   users.users.${username} = {
     isNormalUser = true;
     description = username;

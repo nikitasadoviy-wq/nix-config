@@ -44,7 +44,6 @@
     LC_TIME = "cs_CZ.UTF-8";
   };
 
-  nixpkgs.config.allowUnfree = true;
 
   system.stateVersion = "26.05";
 }

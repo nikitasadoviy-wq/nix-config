@@ -27,11 +27,26 @@
       nvidiaOpen = builtins.getEnv "NIKITUCH_NVIDIA_MODE" == "open";
       vmSshPublicKey = builtins.getEnv "NIKITUCH_VM_SSH_PUBLIC_KEY";
       specialArgs = host: { inherit self inputs username disableAseprite fastInstall nvidiaOpen vmSshPublicKey host; };
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+        overlays = [
+          (final: _prev: import ./pkgs {
+            inherit inputs;
+            pkgs = final;
+            system = final.stdenv.hostPlatform.system;
+          })
+        ];
+      };
     in {
       nixosConfigurations = {
-        desktop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "desktop"; modules = [ inputs.disko.nixosModules.disko ./hosts/desktop ]; };
-        laptop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "laptop"; modules = [ inputs.disko.nixosModules.disko ./hosts/laptop ]; };
-        vm = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "vm"; modules = [ inputs.disko.nixosModules.disko ./hosts/vm ]; };
+        desktop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "desktop"; modules = [ { nixpkgs.pkgs = pkgs; } inputs.disko.nixosModules.disko ./hosts/desktop ]; };
+        laptop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "laptop"; modules = [ { nixpkgs.pkgs = pkgs; } inputs.disko.nixosModules.disko ./hosts/laptop ]; };
+        vm = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "vm"; modules = [ { nixpkgs.pkgs = pkgs; } inputs.disko.nixosModules.disko ./hosts/vm ]; };
+      };
+
+      checks.${system}.vm-gui-smoke = import ./tests/vm-gui-smoke.nix {
+        inherit inputs self pkgs;
       };
     };
 }
