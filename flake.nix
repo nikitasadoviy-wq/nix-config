@@ -40,9 +40,9 @@
       };
     in {
       nixosConfigurations = {
-        desktop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "desktop"; modules = [ inputs.disko.nixosModules.disko ./hosts/desktop ]; };
-        laptop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "laptop"; modules = [ inputs.disko.nixosModules.disko ./hosts/laptop ]; };
-        vm = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "vm"; modules = [ inputs.disko.nixosModules.disko ./hosts/vm ]; };
+        desktop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "desktop"; modules = [ { nixpkgs.pkgs = pkgs; } inputs.disko.nixosModules.disko ./hosts/desktop ]; };
+        laptop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "laptop"; modules = [ { nixpkgs.pkgs = pkgs; } inputs.disko.nixosModules.disko ./hosts/laptop ]; };
+        vm = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "vm"; modules = [ { nixpkgs.pkgs = pkgs; } inputs.disko.nixosModules.disko ./hosts/vm ]; };
       };
 
       checks.${system}.vm-gui-smoke = import ./tests/vm-gui-smoke.nix {
