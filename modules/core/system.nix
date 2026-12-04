@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   nix = {
@@ -44,8 +44,6 @@
     LC_TIME = "cs_CZ.UTF-8";
   };
 
-  # Override the NixOS test driver's read-only nixpkgs config with the same setting.
-  nixpkgs.config.allowUnfree = lib.mkForce true;
 
   system.stateVersion = "26.05";
 }
