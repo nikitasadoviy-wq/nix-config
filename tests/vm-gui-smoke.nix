@@ -4,6 +4,7 @@ pkgs.testers.runNixOSTest {
 
   node.specialArgs = {
     inherit inputs self;
+    externalPkgs = true;
     username = "ci";
     host = "vm";
     disableAseprite = true;
