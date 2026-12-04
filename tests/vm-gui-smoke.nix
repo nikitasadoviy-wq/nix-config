@@ -3,7 +3,7 @@ pkgs.testers.runNixOSTest {
   name = "plombir-vm-gui-smoke";
 
   node.specialArgs = {
-    inherit inputs self;
+    inherit inputs self pkgs;
     username = "ci";
     host = "vm";
     disableAseprite = true;
