@@ -134,6 +134,29 @@ jobs:
               tomllib.loads(path.read_text(encoding="utf-8"))
           PY
 
+  vm-gui-smoke:
+    name: Boot VMware-profile GUI in QEMU
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            experimental-features = nix-command flakes
+
+      - name: Boot NixOS VM and smoke-test the desktop
+        env:
+          NIXOS_USERNAME: ci
+          DISABLE_ASEPRITE: "1"
+          NIKITUCH_FAST_INSTALL: "1"
+        run: |
+          set -euo pipefail
+          nix build --no-link --print-build-logs .#checks.x86_64-linux.vm-gui-smoke
+
   evaluate:
     name: Evaluate ${{ matrix.host }} (${{ matrix.profile }})
     runs-on: ubuntu-latest
