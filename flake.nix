@@ -27,6 +27,17 @@
       nvidiaOpen = builtins.getEnv "NIKITUCH_NVIDIA_MODE" == "open";
       vmSshPublicKey = builtins.getEnv "NIKITUCH_VM_SSH_PUBLIC_KEY";
       specialArgs = host: { inherit self inputs username disableAseprite fastInstall nvidiaOpen vmSshPublicKey host; };
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+        overlays = [
+          (final: _prev: import ./pkgs {
+            inherit inputs;
+            pkgs = final;
+            system = final.stdenv.hostPlatform.system;
+          })
+        ];
+      };
     in {
       nixosConfigurations = {
         desktop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "desktop"; modules = [ inputs.disko.nixosModules.disko ./hosts/desktop ]; };
@@ -35,8 +46,7 @@
       };
 
       checks.${system}.vm-gui-smoke = import ./tests/vm-gui-smoke.nix {
-        pkgs = import nixpkgs { inherit system; config.allowUnfree = true; };
-        inherit inputs self;
+        inherit inputs self pkgs;
       };
     };
 }
