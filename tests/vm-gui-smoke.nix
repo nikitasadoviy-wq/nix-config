@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, self, ... }:
 pkgs.testers.runNixOSTest {
   name = "plombir-vm-gui-smoke";
 
@@ -6,6 +6,7 @@ pkgs.testers.runNixOSTest {
     imports = [ ../hosts/vm ];
 
     _module.args = {
+      inherit inputs self;
       username = "ci";
       host = "vm";
       disableAseprite = true;
