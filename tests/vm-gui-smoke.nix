@@ -38,12 +38,22 @@ pkgs.testers.runNixOSTest {
     machine.start()
     machine.wait_for_unit("multi-user.target")
     machine.wait_until_succeeds("systemctl is-active greetd")
-    machine.wait_until_succeeds("pgrep -u ci -x Hyprland", timeout=180)
+    # Hyprland is running in the guest: query its control socket rather than
+    # matching the compositor's process name (which can vary by launcher).
+    machine.wait_until_succeeds(
+        "runuser -u ci -- env XDG_RUNTIME_DIR=/run/user/$(id -u ci) hyprctl instances | grep -q .",
+        timeout=180,
+    )
 
     # These are launched by the rice's own Hyprland exec-once configuration.
-    # This tests actual processes, not merely whether their packages evaluate.
     machine.wait_until_succeeds("pgrep -u ci -x kitty", timeout=120)
     machine.wait_until_succeeds("pgrep -u ci -x waybar", timeout=120)
+
+    # Confirm Kitty registered a real client window with the compositor.
+    machine.wait_until_succeeds(
+        "runuser -u ci -- env XDG_RUNTIME_DIR=/run/user/$(id -u ci) hyprctl clients -j | grep -qi kitty",
+        timeout=120,
+    )
 
     # Verify the application binaries are executable in the installed profile.
     machine.succeed("runuser -u ci -- kitty --version")
