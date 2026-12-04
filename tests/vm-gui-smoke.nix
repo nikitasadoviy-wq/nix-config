@@ -55,6 +55,16 @@ pkgs.testers.runNixOSTest {
         timeout=120,
     )
 
+    # Verify Rofi can be launched as a real Wayland/XWayland client,
+    # not merely that its command-line binary exists.
+    machine.succeed(
+        "runuser -u ci -- env XDG_RUNTIME_DIR=/run/user/$(id -u ci) hyprctl dispatch exec 'rofi -show drun'"
+    )
+    machine.wait_until_succeeds(
+        "runuser -u ci -- env XDG_RUNTIME_DIR=/run/user/$(id -u ci) hyprctl clients -j | grep -qi rofi",
+        timeout=60,
+    )
+
     # Verify the application binaries are executable in the installed profile.
     machine.succeed("runuser -u ci -- kitty --version")
     machine.succeed("runuser -u ci -- rofi -version")
