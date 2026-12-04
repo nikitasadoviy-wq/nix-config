@@ -33,5 +33,10 @@
         laptop = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "laptop"; modules = [ inputs.disko.nixosModules.disko ./hosts/laptop ]; };
         vm = nixpkgs.lib.nixosSystem { inherit system; specialArgs = specialArgs "vm"; modules = [ inputs.disko.nixosModules.disko ./hosts/vm ]; };
       };
+
+      checks.${system}.vm-gui-smoke = import ./tests/vm-gui-smoke.nix {
+        pkgs = nixpkgs.legacyPackages.${system};
+        inherit inputs self;
+      };
     };
 }
