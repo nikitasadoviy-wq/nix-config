@@ -13,8 +13,8 @@ pkgs.testers.runNixOSTest {
   };
 
   nodes.machine = { lib, pkgs, ... }: {
-    # Match the package set supplied to the test harness. The host module
-    # declares allowUnfree itself, so force the identical read-only value.
+    # Match the host's unfree-package policy without overriding the package
+    # set argument; the host's nixpkgs overlay adds custom packages like Maple.
     nixpkgs.config = lib.mkForce { allowUnfree = true; };
     imports = [ ../hosts/vm ];
 
