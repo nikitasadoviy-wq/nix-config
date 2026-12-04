@@ -12,10 +12,7 @@ pkgs.testers.runNixOSTest {
     vmSshPublicKey = "";
   };
 
-  nodes.machine = { lib, pkgs, ... }: {
-    # Match the host's unfree-package policy without overriding the package
-    # set argument; the host's nixpkgs overlay adds custom packages like Maple.
-    nixpkgs.config = lib.mkForce { allowUnfree = true; };
+  nodes.machine = { lib, ... }: {
     imports = [ ../hosts/vm ];
 
     # The test driver provides the VM disk; do not use the physical-machine
