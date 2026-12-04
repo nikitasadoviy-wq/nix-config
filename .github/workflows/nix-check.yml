@@ -12,31 +12,120 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: nix-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  evaluate:
+  static:
+    name: Static validation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
-      - name: Resolve and lock flake inputs
-        run: nix flake lock
+        with:
+          extra-conf: |
+            experimental-features = nix-command flakes
+
+      - name: Check flake metadata without changing the lock file
+        run: |
+          nix flake metadata --json --no-update-lock-file --no-write-lock-file > /dev/null
+
       - name: Parse every Nix expression
+        shell: bash
         run: |
-          find . -type f -name '*.nix' -print0 |
-            while IFS= read -r -d '' file; do
-              nix-instantiate --parse "$file" >/dev/null
-            done
-      - name: Validate installer and scripts
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Parsing $file"
+            nix-instantiate --parse "$file" > /dev/null
+          done < <(find . -type f -name '*.nix' -not -path './.git/*' -print0)
+
+      - name: Validate shell scripts
+        shell: bash
         run: |
+          set -euo pipefail
           bash -n install.sh
-          find scripts -type f -name '*.sh' -print0 |
-            while IFS= read -r -d '' file; do bash -n "$file"; done
-          python3 -m py_compile scripts/scripts/steam-offload.py
-      - name: Evaluate every NixOS host
+          while IFS= read -r -d '' file; do
+            echo "Checking syntax: $file"
+            bash -n "$file"
+          done < <(find scripts -type f -name '*.sh' -print0)
+
+      - name: Run ShellCheck on shell errors
         run: |
-          for host in desktop laptop vm; do
-            echo "Evaluating $host..."
-            nix eval --impure --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
-          done
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+          find . -type f -name '*.sh' -not -path './.git/*' -print0 |
+            xargs -0 -r shellcheck --severity=error
+
+      - name: Compile every Python file
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for path in Path(".").rglob("*.py"):
+              if ".git" in path.parts:
+                  continue
+              print(f"Compiling {path}")
+              compile(path.read_bytes(), str(path), "exec")
+          PY
+
+      - name: Validate JSON and TOML files
+        run: |
+          python3 - <<'PY'
+          import json
+          import tomllib
+          from pathlib import Path
+
+          for path in Path(".").rglob("*.json"):
+              if ".git" in path.parts:
+                  continue
+              print(f"Validating {path}")
+              json.loads(path.read_text(encoding="utf-8"))
+
+          for path in Path(".").rglob("*.toml"):
+              if ".git" in path.parts:
+                  continue
+              print(f"Validating {path}")
+              tomllib.loads(path.read_text(encoding="utf-8"))
+          PY
+
+  evaluate:
+    name: Evaluate ${{ matrix.host }} (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [desktop, laptop, vm]
+        profile: [default, fast-install]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            experimental-features = nix-command flakes
+
+      - name: Evaluate NixOS configuration
+        env:
+          NIXOS_USERNAME: ci
+          DISABLE_ASEPRITE: "1"
+          NIKITUCH_FAST_INSTALL: ${{ matrix.profile == 'fast-install' && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          echo "Evaluating ${{ matrix.host }} (${{ matrix.profile }})"
+          nix eval --impure --no-update-lock-file --no-write-lock-file --show-trace --raw \
+            ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel.drvPath"
+
+      - name: Check system derivation closure (dry run)
+        if: matrix.profile == 'default'
+        env:
+          NIXOS_USERNAME: ci
+          DISABLE_ASEPRITE: "1"
+        run: |
+          nix build --dry-run --no-link --impure --no-update-lock-file --no-write-lock-file \
+            ".#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel"
